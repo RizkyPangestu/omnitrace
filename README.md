@@ -36,7 +36,7 @@ export OMNITRACE_DB_PASSWORD
 php bin/omnitrace.php init-db
 php bin/omnitrace.php create-staff admin admin@example.org "Demo Admin"
 php bin/omnitrace.php create-staff analyst analyst@example.org "Demo Analyst"
-OMNITRACE_LOCAL=1 php -d post_max_size=3M -d upload_max_filesize=2M -S 127.0.0.1:5000 -t public dev-router.php
+php -d post_max_size=3M -d upload_max_filesize=2M -S 127.0.0.1:5000 -t public dev-router.php
 ```
 
 `init-db` membuat tabel dari [schema.sql](schema.sql) di database yang telah dibuat. Kalau kamu mengimpor `schema.sql` langsung lewat tab **Import** pada database `omnitrace` di phpMyAdmin, kamu bisa lanjut ke pembuatan akun staf.
@@ -56,11 +56,10 @@ $admin = Get-Credential -UserName "admin@example.org" -Message "Tentukan passwor
 $admin.GetNetworkCredential().Password | & $php bin/omnitrace.php create-staff admin admin@example.org "Demo Admin" --password-stdin
 $analyst = Get-Credential -UserName "analyst@example.org" -Message "Tentukan password akun analis OmniTrace"
 $analyst.GetNetworkCredential().Password | & $php bin/omnitrace.php create-staff analyst analyst@example.org "Demo Analyst" --password-stdin
-$env:OMNITRACE_LOCAL = "1"
 & $php -d post_max_size=3M -d upload_max_filesize=2M -S 127.0.0.1:5000 -t public dev-router.php
 ```
 
-Buka [OmniTrace](http://127.0.0.1:5000). Buat akun klien melalui **Create an account**. Gunakan profil browser terpisah atau logout sebelum berpindah peran. PHP menyimpan file sesi di `var/sessions/`, di luar dokumen root.
+Buka [OmniTrace](http://127.0.0.1:5000) lewat HTTP. Mode lokal aktif otomatis untuk permintaan dari komputer yang sama ke `localhost` atau `127.0.0.1`. Buat akun klien melalui **Create an account**. Gunakan profil browser terpisah atau logout sebelum berpindah peran. PHP menyimpan file sesi di `var/sessions/`, di luar dokumen root.
 
 ## Impor data dari versi sebelumnya
 
@@ -91,7 +90,7 @@ php bin/omnitrace.php issue-reset client@example.org
 
 Gunakan web server dengan PHP dan TLS. Tetapkan `public/` sebagai dokumen root dan teruskan rute aplikasi ke `public/index.php`. Pada Apache, gunakan `FallbackResource /index.php` di virtual host. Pada Nginx, gunakan `try_files $uri /index.php?$query_string` dan arahkan front controller ke PHP-FPM. Pastikan web server atau proxy tepercaya menetapkan `HTTPS` untuk koneksi TLS dan `REMOTE_ADDR` dari IP klien yang telah diverifikasi.
 
-Jalankan deployment tanpa mode lokal, set `OMNITRACE_HOSTS` ke domain aplikasi, dan alihkan HTTP ke HTTPS. Tetapkan `post_max_size=3M` dan `upload_max_filesize=2M` di konfigurasi PHP. Gunakan `OMNITRACE_DATA_DIR` jika perlu memindahkan file sesi ke direktori privat. Akun database untuk menjalankan aplikasi memerlukan hak `SELECT`, `INSERT`, `UPDATE`, dan `DELETE`.
+Pada deployment di luar komputer lokal, set `OMNITRACE_LOCAL=0` dan `OMNITRACE_HOSTS` ke domain aplikasi, lalu alihkan HTTP ke HTTPS. Tetapkan `post_max_size=3M` dan `upload_max_filesize=2M` di konfigurasi PHP. Gunakan `OMNITRACE_DATA_DIR` jika perlu memindahkan file sesi ke direktori privat. Akun database untuk menjalankan aplikasi memerlukan hak `SELECT`, `INSERT`, `UPDATE`, dan `DELETE`.
 
 Aplikasi menyimpan URL sumber sebagai teks dan memeriksa batas ukuran serta awalan berkas yang diizinkan untuk lampiran. Gunakan data fiktif untuk demo dan pertukaran kode.
 

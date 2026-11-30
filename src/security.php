@@ -102,9 +102,25 @@ function secure_request(): bool
     return in_array($https, ['on', '1'], true);
 }
 
+function request_host(): string
+{
+    $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    return preg_replace('/:\d+$/D', '', $host);
+}
+
+function loopback_request(): bool
+{
+    return in_array(request_host(), ['localhost', '127.0.0.1', '[::1]'], true)
+        && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
+}
+
 function local_mode(): bool
 {
-    return getenv('OMNITRACE_LOCAL') === '1';
+    $configured = getenv('OMNITRACE_LOCAL');
+    if ($configured !== false && $configured !== '') {
+        return $configured === '1';
+    }
+    return !secure_request() && loopback_request();
 }
 
 function security_headers(): void
@@ -124,15 +140,13 @@ function security_headers(): void
 
 function validate_transport(): void
 {
-    $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
-    $host = preg_replace('/:\d+$/D', '', $host);
+    $host = request_host();
     $allowed = array_map('trim', explode(',', strtolower(environment('OMNITRACE_HOSTS', 'localhost,127.0.0.1,[::1]'))));
     if ($host === '' || !in_array($host, $allowed, true)) {
         reject(400, 'Request host is unavailable.');
     }
     if (local_mode()) {
-        if (!in_array($host, ['localhost', '127.0.0.1', '[::1]'], true)
-            || !in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {
+        if (!loopback_request()) {
             reject(400, 'Local mode is restricted to loopback.');
         }
     } elseif (!secure_request()) {
