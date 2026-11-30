@@ -56,8 +56,15 @@ $admin = Get-Credential -UserName "admin@example.org" -Message "Tentukan passwor
 $admin.GetNetworkCredential().Password | & $php bin/omnitrace.php create-staff admin admin@example.org "Demo Admin" --password-stdin
 $analyst = Get-Credential -UserName "analyst@example.org" -Message "Tentukan password akun analis OmniTrace"
 $analyst.GetNetworkCredential().Password | & $php bin/omnitrace.php create-staff analyst analyst@example.org "Demo Analyst" --password-stdin
-& $php -d post_max_size=3M -d upload_max_filesize=2M -S 127.0.0.1:5000 -t public dev-router.php
 ```
+
+Setelah database siap, jalankan perintah ini dari folder proyek di CMD atau PowerShell yang sudah punya variabel `OMNITRACE_DB_*` untuk database tersebut.
+
+```bat
+.\bin\start-local.cmd
+```
+
+Peluncur mengaktifkan HTTP lokal dan menjalankan PHP di `127.0.0.1:5000`. Biarkan jendela terminal terbuka selama memakai aplikasi.
 
 Buka [OmniTrace](http://127.0.0.1:5000) lewat HTTP. Mode lokal aktif otomatis untuk permintaan dari komputer yang sama ke `localhost` atau `127.0.0.1`. Buat akun klien melalui **Create an account**. Gunakan profil browser terpisah atau logout sebelum berpindah peran. PHP menyimpan file sesi di `var/sessions/`, di luar dokumen root.
 

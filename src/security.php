@@ -110,8 +110,16 @@ function request_host(): string
 
 function loopback_request(): bool
 {
-    return in_array(request_host(), ['localhost', '127.0.0.1', '[::1]'], true)
-        && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
+    if (!in_array(request_host(), ['localhost', '127.0.0.1', '[::1]'], true)) {
+        return false;
+    }
+
+    $peer = inet_pton($_SERVER['REMOTE_ADDR'] ?? '');
+    return $peer !== false && in_array($peer, [
+        inet_pton('127.0.0.1'),
+        inet_pton('::1'),
+        inet_pton('::ffff:127.0.0.1'),
+    ], true);
 }
 
 function local_mode(): bool
