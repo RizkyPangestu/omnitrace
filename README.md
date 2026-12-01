@@ -4,35 +4,29 @@ Aplikasi web pengajuan investigasi berbasis sumber publik. Halaman HTML/CSS meng
 
 ## Siapkan database MySQL
 
-Gunakan PHP 8.2 atau lebih baru dengan `pdo_mysql` dan dukungan Argon2id, serta MySQL 8.0.16+ atau MariaDB 10.4+ untuk XAMPP. Mulai layanan MySQL di XAMPP, lalu jalankan perintah SQL berikut di phpMyAdmin atau klien MySQL dengan akun administrator. Ganti contoh kata sandi sebelum menjalankan SQL.
+Gunakan PHP 8.2 atau lebih baru dengan `pdo_mysql` dan dukungan Argon2id, serta MySQL 8.0.16+ atau MariaDB 10.4+ untuk XAMPP. Mulai layanan MySQL di XAMPP, lalu jalankan perintah ini di phpMyAdmin atau klien MySQL dengan akun administrator.
 
 ```sql
-CREATE DATABASE omnitrace CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;
-CREATE USER 'omnitrace'@'127.0.0.1' IDENTIFIED BY 'GANTI_DENGAN_PASSWORD_KAMU';
-GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES
-ON omnitrace.* TO 'omnitrace'@'127.0.0.1';
+CREATE DATABASE IF NOT EXISTS omnitrace CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;
 ```
 
-PHP membaca konfigurasi dari environment. Isi nama database, user, dan port sesuai instalasi bila berbeda dari nilai bawaan.
+Konfigurasi bawaan mengikuti XAMPP lokal. Jika akun MySQL kamu memakai kata sandi atau pengaturan lain, isi variabel environment yang sesuai di terminal sebelum menjalankan aplikasi.
 
 | Variabel | Nilai bawaan |
 | --- | --- |
-| `OMNITRACE_DB_HOST` | `127.0.0.1` |
+| `OMNITRACE_DB_HOST` | `localhost` |
 | `OMNITRACE_DB_PORT` | `3306` |
 | `OMNITRACE_DB_NAME` | `omnitrace` |
-| `OMNITRACE_DB_USER` | `omnitrace` |
-| `OMNITRACE_DB_PASSWORD` | Kata sandi akun database yang kamu buat |
+| `OMNITRACE_DB_USER` | `root` |
+| `OMNITRACE_DB_PASSWORD` | Kosong (`''`) |
 | `OMNITRACE_DB_SSL_CA` | Opsional. Path sertifikat CA untuk koneksi MySQL yang memakai TLS dan verifikasi server |
 
 ## Jalankan untuk demo lokal
 
-Dari folder proyek, masukkan password MySQL melalui prompt dan jalankan setup.
+Dari folder proyek, jalankan setup. Di Linux dan macOS, PHP biasanya memakai socket MySQL untuk host `localhost`. Jika server lokal menerima koneksi lewat TCP pada port khusus, atur `OMNITRACE_DB_HOST=127.0.0.1` dan isi `OMNITRACE_DB_PORT`.
 
 ```bash
 php -r 'var_dump(PDO::getAvailableDrivers(), password_algos());'
-read -rs -p "Password MySQL: " OMNITRACE_DB_PASSWORD
-printf '\n'
-export OMNITRACE_DB_PASSWORD
 php bin/omnitrace.php init-db
 php bin/omnitrace.php create-staff admin admin@example.org "Demo Admin"
 php bin/omnitrace.php create-staff analyst analyst@example.org "Demo Analyst"
@@ -48,9 +42,6 @@ Simpan folder proyek di luar `xampp/htdocs/`, misalnya `C:\OmniTrace`. Dari Powe
 ```powershell
 $php = "C:\xampp\php\php.exe"
 & $php -r 'var_dump(PDO::getAvailableDrivers(), password_algos());'
-$db = Get-Credential -UserName "omnitrace" -Message "Masukkan password akun MySQL OmniTrace"
-$env:OMNITRACE_DB_USER = $db.UserName
-$env:OMNITRACE_DB_PASSWORD = $db.GetNetworkCredential().Password
 & $php bin/omnitrace.php init-db
 $admin = Get-Credential -UserName "admin@example.org" -Message "Tentukan password akun admin OmniTrace"
 $admin.GetNetworkCredential().Password | & $php bin/omnitrace.php create-staff admin admin@example.org "Demo Admin" --password-stdin
@@ -58,7 +49,7 @@ $analyst = Get-Credential -UserName "analyst@example.org" -Message "Tentukan pas
 $analyst.GetNetworkCredential().Password | & $php bin/omnitrace.php create-staff analyst analyst@example.org "Demo Analyst" --password-stdin
 ```
 
-Setelah database siap, jalankan perintah ini dari folder proyek di CMD atau PowerShell yang sudah punya variabel `OMNITRACE_DB_*` untuk database tersebut.
+Setelah database siap, jalankan perintah ini dari folder proyek di CMD atau PowerShell.
 
 ```bat
 .\bin\start-local.cmd

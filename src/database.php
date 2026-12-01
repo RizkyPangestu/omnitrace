@@ -25,19 +25,19 @@ function database(): PDO
 {
     static $connection;
     if ($connection === null) {
-        $host = environment('OMNITRACE_DB_HOST', '127.0.0.1');
+        $host = environment('OMNITRACE_DB_HOST', 'localhost');
         $port = filter_var(environment('OMNITRACE_DB_PORT', '3306'), FILTER_VALIDATE_INT, [
             'options' => ['min_range' => 1, 'max_range' => 65535],
         ]);
         $name = environment('OMNITRACE_DB_NAME', 'omnitrace');
-        $username = environment('OMNITRACE_DB_USER', 'omnitrace');
-        $password = getenv('OMNITRACE_DB_PASSWORD');
+        $username = environment('OMNITRACE_DB_USER', 'root');
+        $password = environment('OMNITRACE_DB_PASSWORD', '');
         if ($port === false || !preg_match('/^[a-zA-Z0-9.-]+$/D', $host)
             || !preg_match('/^[a-zA-Z0-9_]{1,64}$/D', $name)) {
             throw new RuntimeException('Check the MySQL host, port, and database name.');
         }
-        if ($password === false || $password === '') {
-            throw new RuntimeException('Set OMNITRACE_DB_PASSWORD for the MySQL application account.');
+        if ($password === '' && !in_array(strtolower($host), ['localhost', '127.0.0.1'], true)) {
+            throw new RuntimeException('Set OMNITRACE_DB_PASSWORD for connections to a non-local MySQL host.');
         }
         $options = [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
