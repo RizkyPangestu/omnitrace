@@ -43,7 +43,7 @@ php -d post_max_size=3M -d upload_max_filesize=2M -S 127.0.0.1:5000 -t public de
 
 ### Windows dengan XAMPP
 
-Dari PowerShell, gunakan PHP XAMPP. Sesuaikan path sesuai instalasi dan aktifkan ekstensi `pdo_mysql` di `php.ini` CLI jika perlu.
+Simpan folder proyek di luar `xampp/htdocs/`, misalnya `C:\OmniTrace`. Dari PowerShell, gunakan PHP XAMPP. Sesuaikan path sesuai instalasi dan aktifkan ekstensi `pdo_mysql` di `php.ini` CLI jika perlu.
 
 ```powershell
 $php = "C:\xampp\php\php.exe"
@@ -64,9 +64,9 @@ Setelah database siap, jalankan perintah ini dari folder proyek di CMD atau Powe
 .\bin\start-local.cmd
 ```
 
-Peluncur mengaktifkan HTTP lokal dan menjalankan PHP di `127.0.0.1:5000`. Biarkan jendela terminal terbuka selama memakai aplikasi.
+Peluncur menjalankan server PHP lokal di `127.0.0.1:5000`. Biarkan jendela terminal terbuka selama memakai aplikasi.
 
-Buka [OmniTrace](http://127.0.0.1:5000) lewat HTTP. Mode lokal aktif otomatis untuk permintaan dari komputer yang sama ke `localhost` atau `127.0.0.1`. Buat akun klien melalui **Create an account**. Gunakan profil browser terpisah atau logout sebelum berpindah peran. PHP menyimpan file sesi di `var/sessions/`, di luar dokumen root.
+Buka [OmniTrace](http://127.0.0.1:5000/) lewat HTTP. Aplikasi menerima permintaan dari komputer yang sama ke alamat loopback. Buat akun klien melalui **Create an account**. Gunakan profil browser terpisah atau logout sebelum berpindah peran. PHP menyimpan file sesi di `var/sessions/`, di luar dokumen root.
 
 ## Impor data dari versi sebelumnya
 
@@ -93,13 +93,13 @@ Untuk reset kata sandi, operator memverifikasi pemilik akun lalu menjalankan per
 php bin/omnitrace.php issue-reset client@example.org
 ```
 
-## Penggunaan melalui HTTPS
+## Batas akses demo lokal
 
-Gunakan web server dengan PHP dan TLS. Tetapkan `public/` sebagai dokumen root dan teruskan rute aplikasi ke `public/index.php`. Pada Apache, gunakan `FallbackResource /index.php` di virtual host. Pada Nginx, gunakan `try_files $uri /index.php?$query_string` dan arahkan front controller ke PHP-FPM. Pastikan web server atau proxy tepercaya menetapkan `HTTPS` untuk koneksi TLS dan `REMOTE_ADDR` dari IP klien yang telah diverifikasi.
+Server demo mendengarkan di `127.0.0.1`. PHP memeriksa host dan IP koneksi sebelum membuka sesi. `public/` harus menjadi dokumen root agar file konfigurasi, template, dan sesi tetap berada di luar direktori yang dilayani web server.
 
-Pada deployment di luar komputer lokal, set `OMNITRACE_LOCAL=0` dan `OMNITRACE_HOSTS` ke domain aplikasi, lalu alihkan HTTP ke HTTPS. Tetapkan `post_max_size=3M` dan `upload_max_filesize=2M` di konfigurasi PHP. Gunakan `OMNITRACE_DATA_DIR` jika perlu memindahkan file sesi ke direktori privat. Akun database untuk menjalankan aplikasi memerlukan hak `SELECT`, `INSERT`, `UPDATE`, dan `DELETE`.
+Gunakan `OMNITRACE_DATA_DIR` jika perlu memindahkan file sesi ke direktori privat di luar dokumen root. Akun database untuk menjalankan aplikasi memerlukan hak `SELECT`, `INSERT`, `UPDATE`, dan `DELETE`.
 
-Aplikasi menyimpan URL sumber sebagai teks dan memeriksa batas ukuran serta awalan berkas yang diizinkan untuk lampiran. Gunakan data fiktif untuk demo dan pertukaran kode.
+Aplikasi menyimpan URL sumber sebagai teks dan memeriksa batas ukuran, tipe berkas, serta awalan berkas lampiran. Gunakan data fiktif untuk demo dan pertukaran kode.
 
 ## Laporan tugas
 

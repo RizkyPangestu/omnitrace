@@ -1,6 +1,6 @@
 # Panduan fungsi OmniTrace
 
-OmniTrace adalah aplikasi untuk mengajukan investigasi, menugaskan analis, mencatat bukti, dan menerbitkan laporan. Tampilan dibuat dengan HTML/CSS. PHP memeriksa formulir dan hak akses, lalu membaca atau menyimpan data ke MySQL. Tautan pada kolom **Kode** membuka bagian yang dijelaskan pada versi MySQL `47bf9a7`.
+OmniTrace adalah aplikasi untuk mengajukan investigasi, menugaskan analis, mencatat bukti, dan menerbitkan laporan. Tampilan dibuat dengan HTML/CSS. PHP memeriksa formulir dan hak akses, lalu membaca atau menyimpan data ke MySQL. Tautan pada kolom **Kode** membuka versi MySQL `47bf9a7` atau kode terbaru jika fungsi diperbarui untuk demo HTTP lokal.
 
 ## Alur yang bisa diikuti saat demo
 
@@ -22,7 +22,7 @@ Rute adalah alamat halaman seperti `/login` atau `/workspace`. Permintaan `GET` 
 | File atau fungsi | Penjelasan sederhana | Kode |
 | --- | --- | --- |
 | `dev-router.php` | Saat dijalankan dengan server pengembangan PHP, file ini melayani CSS yang terdaftar dan meneruskan rute lain ke `public/index.php`. | [`dev-router.php` baris 4–9](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/dev-router.php#L4-L9) |
-| `public/index.php` bagian awal permintaan | PHP memasang header keamanan, memeriksa host dan HTTPS, membatasi ukuran permintaan hingga 3 MB, membuka sesi, memvalidasi CSRF untuk `POST`, dan mencari pengguna yang masuk sebelum menjalankan rute. | [`public/index.php` baris 93–107](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/public/index.php#L93-L107) |
+| `public/index.php` bagian awal permintaan | PHP memasang header keamanan, memeriksa koneksi lokal dan dokumen root, membatasi ukuran permintaan hingga 3 MB, membuka sesi, memvalidasi CSRF untuk `POST`, dan mencari pengguna yang masuk sebelum menjalankan rute. | [`public/index.php` baris 93–111](https://github.com/RizkyPangestu/omnitrace/blob/main/public/index.php#L93-L111) |
 | `allow_methods()` | Memastikan setiap rute menerima metode yang sesuai. Contohnya logout memakai `POST`. Metode yang tidak sesuai mendapat respons 405. | [`public/index.php` baris 13](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/public/index.php#L13) |
 | `dispatch()` | Mencocokkan alamat URL dengan fungsi yang menjalankan tindakan. Rute `/login` memanggil `login()` dan rute `/workspace` memanggil `dashboard()`. | [`public/index.php` baris 21](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/public/index.php#L21) |
 | `public/index.php` bagian penanganan kesalahan | Menampilkan pesan yang sesuai dengan kode HTTP. Untuk kesalahan internal, detail dicatat di log server dan pengguna mendapat pesan umum. | [`public/index.php` baris 108–115](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/public/index.php#L108-L115) |
@@ -66,7 +66,7 @@ Di awal file ada daftar paket dan layanan, label status, judul dashboard per per
 
 | Fungsi | Penjelasan sederhana | Kode |
 | --- | --- | --- |
-| `open_session()` | Memakai `session_start()` untuk membuka sesi PHP di direktori privat. Cookie memakai `HttpOnly` dan `SameSite=Lax`. Pada deployment HTTPS, cookie juga memakai `Secure`. | [`src/security.php` baris 143](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/src/security.php#L143) |
+| `open_session()` | Memastikan direktori sesi berada di luar `public/`, lalu membuka sesi PHP. Cookie untuk HTTP lokal memakai `HttpOnly` dan `SameSite=Lax`. | [`src/security.php` baris 129](https://github.com/RizkyPangestu/omnitrace/blob/main/src/security.php#L129) |
 | `random_token()` | Memakai `random_bytes()` untuk menghasilkan nilai acak bagi token login, kode reset, dan token formulir. | [`src/security.php` baris 26](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/src/security.php#L26) |
 | `token_hash()` | Memakai `hash()` dengan SHA-256. MySQL menyimpan hasil hash token login dan reset untuk pemeriksaan berikutnya. | [`src/security.php` baris 31](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/src/security.php#L31) |
 | `start_authentication()` | Membuat token login yang berlaku delapan jam, menyimpan hash-nya, lalu mengganti ID sesi PHP. | [`src/security.php` baris 220](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/src/security.php#L220) |
@@ -90,10 +90,8 @@ Di awal file ada daftar paket dan layanan, label status, judul dashboard per per
 | `password_matches()` | Memakai `password_verify()` untuk memeriksa apakah kata sandi yang dimasukkan cocok dengan hash akun. | [`src/security.php` baris 75](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/src/security.php#L75) |
 | `validate_source_url()` | Memeriksa format tautan sumber. Fungsi menerima HTTP atau HTTPS tanpa nama pengguna atau kata sandi di URL. | [`src/security.php` baris 87](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/src/security.php#L87) |
 | `escape()` | Memakai `htmlspecialchars()` agar karakter khusus dari judul atau isian lain tampil sebagai teks di halaman. | [`src/security.php` baris 21](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/src/security.php#L21) |
-| `local_mode()` | Membaca apakah mode pengembangan lokal diaktifkan. | [`src/security.php` baris 105](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/src/security.php#L105) |
-| `secure_request()` | Membaca tanda HTTPS yang disediakan server. | [`src/security.php` baris 99](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/src/security.php#L99) |
-| `validate_transport()` | Memeriksa alamat host yang diizinkan. Mode lokal hanya menerima akses loopback, seperti `127.0.0.1`, dan mode deployment memerlukan HTTPS. | [`src/security.php` baris 125](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/src/security.php#L125) |
-| `security_headers()` | Mengatur cara browser memperlakukan halaman. Contohnya mencegah halaman disisipkan ke situs lain, membatasi sumber aset, dan meminta browser untuk tidak menyimpan halaman pribadi di cache. | [`src/security.php` baris 110](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/src/security.php#L110) |
+| `validate_local_request()` | Memeriksa nama host dan alamat IP koneksi. Keduanya harus merujuk ke komputer yang menjalankan OmniTrace. | [`src/security.php` baris 99](https://github.com/RizkyPangestu/omnitrace/blob/main/src/security.php#L99) |
+| `security_headers()` | Mengatur cara browser memperlakukan halaman. Contohnya mencegah halaman disisipkan ke situs lain, membatasi sumber aset, dan meminta browser untuk tidak menyimpan halaman pribadi di cache. | [`src/security.php` baris 117](https://github.com/RizkyPangestu/omnitrace/blob/main/src/security.php#L117) |
 | `HttpError::__construct()` | Menyimpan kode HTTP dan pesan yang akan dicantumkan pada halaman kesalahan. | [`src/security.php` baris 10](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/src/security.php#L10) |
 | `reject()` | Menghentikan tindakan dengan `HttpError`, misalnya 403 untuk tindakan yang dilarang atau 422 untuk isian yang tidak valid. | [`src/security.php` baris 16](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/src/security.php#L16) |
 

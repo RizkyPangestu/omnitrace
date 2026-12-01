@@ -96,39 +96,22 @@ function validate_source_url(string $value): string
     return $value;
 }
 
-function secure_request(): bool
-{
-    $https = strtolower((string) ($_SERVER['HTTPS'] ?? ''));
-    return in_array($https, ['on', '1'], true);
-}
-
-function request_host(): string
+function validate_local_request(): void
 {
     $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
-    return preg_replace('/:\d+$/D', '', $host);
-}
-
-function loopback_request(): bool
-{
-    if (!in_array(request_host(), ['localhost', '127.0.0.1', '[::1]'], true)) {
-        return false;
+    $host = preg_replace('/:\d+$/D', '', $host);
+    if (!in_array($host, ['localhost', '127.0.0.1', '[::1]'], true)) {
+        reject(400, 'Open OmniTrace via http://127.0.0.1:5000/.');
     }
 
     $peer = inet_pton($_SERVER['REMOTE_ADDR'] ?? '');
-    return $peer !== false && in_array($peer, [
+    if ($peer === false || !in_array($peer, [
         inet_pton('127.0.0.1'),
         inet_pton('::1'),
         inet_pton('::ffff:127.0.0.1'),
-    ], true);
-}
-
-function local_mode(): bool
-{
-    $configured = getenv('OMNITRACE_LOCAL');
-    if ($configured !== false && $configured !== '') {
-        return $configured === '1';
+    ], true)) {
+        reject(400, 'OmniTrace is only available on the local computer.');
     }
-    return !secure_request() && loopback_request();
 }
 
 function security_headers(): void
@@ -141,33 +124,27 @@ function security_headers(): void
     header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
     header('Cache-Control: no-store');
     header('Content-Type: text/html; charset=UTF-8');
-    if (!local_mode() && secure_request()) {
-        header('Strict-Transport-Security: max-age=31536000');
-    }
-}
-
-function validate_transport(): void
-{
-    $host = request_host();
-    $allowed = array_map('trim', explode(',', strtolower(environment('OMNITRACE_HOSTS', 'localhost,127.0.0.1,[::1]'))));
-    if ($host === '' || !in_array($host, $allowed, true)) {
-        reject(400, 'Request host is unavailable.');
-    }
-    if (local_mode()) {
-        if (!loopback_request()) {
-            reject(400, 'Local mode is restricted to loopback.');
-        }
-    } elseif (!secure_request()) {
-        reject(400, 'Use HTTPS to open OmniTrace.');
-    }
 }
 
 function open_session(): void
 {
     $directory = data_directory() . '/sessions';
     private_directory($directory);
+    $directory = realpath($directory);
+    $public = realpath(PROJECT_DIR . '/public');
+    if ($directory === false || $public === false) {
+        throw new RuntimeException('Could not resolve the session or public directory.');
+    }
+    $sessionPath = $directory . DIRECTORY_SEPARATOR;
+    $publicPrefix = $public . DIRECTORY_SEPARATOR;
+    $insidePublic = PHP_OS_FAMILY === 'Windows'
+        ? str_starts_with(strtolower($sessionPath), strtolower($publicPrefix))
+        : str_starts_with($sessionPath, $publicPrefix);
+    if ($insidePublic) {
+        throw new RuntimeException('Store OmniTrace session files outside public/.');
+    }
     session_save_path($directory);
-    session_name(local_mode() ? 'omni_php_session' : '__Host-omni_php_session');
+    session_name('omni_php_session');
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_cookies', '1');
     ini_set('session.use_only_cookies', '1');
@@ -178,7 +155,7 @@ function open_session(): void
         'lifetime' => SESSION_AGE,
         'path' => '/',
         'domain' => '',
-        'secure' => !local_mode(),
+        'secure' => false,
         'httponly' => true,
         'samesite' => 'Lax',
     ]);

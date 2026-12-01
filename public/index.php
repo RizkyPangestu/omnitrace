@@ -93,7 +93,11 @@ function dispatch(string $path, string $method, ?array $user): void
 security_headers();
 $user = null;
 try {
-    validate_transport();
+    validate_local_request();
+    $documentRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
+    if ($documentRoot === '' || realpath($documentRoot) !== realpath(__DIR__)) {
+        reject(500, 'Set the document root to OmniTrace public/ or run bin/start-local.cmd.');
+    }
     if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > MAX_REQUEST) {
         reject(413, 'The request exceeds 3 MB.');
     }
