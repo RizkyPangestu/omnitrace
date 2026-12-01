@@ -1,0 +1,8 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+Require local
+SetEnv OMNITRACE_APACHE_ROUTES 1
+
+RewriteEngine On
+RewriteRule ^(?:index\.php|static/(?:app|osint|studio|style)\.css)$ - [END]
+RewriteRule ^ index.php [END]

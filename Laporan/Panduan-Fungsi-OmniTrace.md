@@ -17,15 +17,15 @@ Admin juga dapat menolak pengajuan sebelum menugaskan analis. Alasan penolakan d
 
 ## Rute dan halaman
 
-Rute adalah alamat halaman seperti `/login` atau `/workspace`. Permintaan `GET` biasanya membuka halaman atau unduhan. Formulir yang mengubah data menggunakan `POST` dan membawa token CSRF untuk diperiksa oleh PHP. [`public/index.php` baris 30–89](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/public/index.php#L30-L89), [`public/index.php` baris 93–107](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/public/index.php#L93-L107)
+Rute adalah alamat halaman seperti `/login` atau `/workspace`. Permintaan `GET` biasanya membuka halaman atau unduhan. Formulir yang mengubah data menggunakan `POST` dan membawa token CSRF untuk diperiksa oleh PHP. [`index.php` baris 30–89](https://github.com/RizkyPangestu/omnitrace/blob/main/index.php#L30-L89), [`index.php` baris 93–118](https://github.com/RizkyPangestu/omnitrace/blob/main/index.php#L93-L118)
 
 | File atau fungsi | Penjelasan sederhana | Kode |
 | --- | --- | --- |
-| `dev-router.php` | Saat dijalankan dengan server pengembangan PHP, file ini melayani CSS yang terdaftar dan meneruskan rute lain ke `public/index.php`. | [`dev-router.php` baris 4–9](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/dev-router.php#L4-L9) |
-| `public/index.php` bagian awal permintaan | PHP memasang header keamanan, memeriksa koneksi lokal dan dokumen root, membatasi ukuran permintaan hingga 3 MB, membuka sesi, memvalidasi CSRF untuk `POST`, dan mencari pengguna yang masuk sebelum menjalankan rute. | [`public/index.php` baris 93–111](https://github.com/RizkyPangestu/omnitrace/blob/main/public/index.php#L93-L111) |
-| `allow_methods()` | Memastikan setiap rute menerima metode yang sesuai. Contohnya logout memakai `POST`. Metode yang tidak sesuai mendapat respons 405. | [`public/index.php` baris 13](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/public/index.php#L13) |
-| `dispatch()` | Mencocokkan alamat URL dengan fungsi yang menjalankan tindakan. Rute `/login` memanggil `login()` dan rute `/workspace` memanggil `dashboard()`. | [`public/index.php` baris 21](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/public/index.php#L21) |
-| `public/index.php` bagian penanganan kesalahan | Menampilkan pesan yang sesuai dengan kode HTTP. Untuk kesalahan internal, detail dicatat di log server dan pengguna mendapat pesan umum. | [`public/index.php` baris 108–115](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/public/index.php#L108-L115) |
+| `dev-router.php` | Saat dijalankan dengan server pengembangan PHP, file ini melayani CSS yang terdaftar dan meneruskan rute lain ke `index.php`. | [`dev-router.php` baris 4–19](https://github.com/RizkyPangestu/omnitrace/blob/main/dev-router.php#L4-L19) |
+| `index.php` bagian awal permintaan | PHP memasang header keamanan, memeriksa koneksi lokal dan dokumen root, membatasi ukuran permintaan hingga 3 MB, membuka sesi, memvalidasi CSRF untuk `POST`, dan mencari pengguna yang masuk sebelum menjalankan rute. | [`index.php` baris 93–118](https://github.com/RizkyPangestu/omnitrace/blob/main/index.php#L93-L118) |
+| `allow_methods()` | Memastikan setiap rute menerima metode yang sesuai. Contohnya logout memakai `POST`. Metode yang tidak sesuai mendapat respons 405. | [`index.php` baris 13](https://github.com/RizkyPangestu/omnitrace/blob/main/index.php#L13) |
+| `dispatch()` | Mencocokkan alamat URL dengan fungsi yang menjalankan tindakan. Rute `/login` memanggil `login()` dan rute `/workspace` memanggil `dashboard()`. | [`index.php` baris 21](https://github.com/RizkyPangestu/omnitrace/blob/main/index.php#L21) |
+| `index.php` bagian penanganan kesalahan | Menampilkan pesan yang sesuai dengan kode HTTP. Untuk kesalahan internal, detail dicatat di log server dan pengguna mendapat pesan umum. | [`index.php` baris 119–126](https://github.com/RizkyPangestu/omnitrace/blob/main/index.php#L119-L126) |
 
 ## Akun di src/accounts.php
 
@@ -66,7 +66,7 @@ Di awal file ada daftar paket dan layanan, label status, judul dashboard per per
 
 | Fungsi | Penjelasan sederhana | Kode |
 | --- | --- | --- |
-| `open_session()` | Memastikan direktori sesi berada di luar `public/`, lalu membuka sesi PHP. Cookie untuk HTTP lokal memakai `HttpOnly` dan `SameSite=Lax`. | [`src/security.php` baris 129](https://github.com/RizkyPangestu/omnitrace/blob/main/src/security.php#L129) |
+| `open_session()` | Memastikan direktori sesi berada di luar dokumen root, lalu membuka sesi PHP. Cookie untuk HTTP lokal memakai `HttpOnly` dan `SameSite=Lax`. | [`src/security.php` baris 129](https://github.com/RizkyPangestu/omnitrace/blob/main/src/security.php#L129) |
 | `random_token()` | Memakai `random_bytes()` untuk menghasilkan nilai acak bagi token login, kode reset, dan token formulir. | [`src/security.php` baris 26](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/src/security.php#L26) |
 | `token_hash()` | Memakai `hash()` dengan SHA-256. MySQL menyimpan hasil hash token login dan reset untuk pemeriksaan berikutnya. | [`src/security.php` baris 31](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/src/security.php#L31) |
 | `start_authentication()` | Membuat token login yang berlaku delapan jam, menyimpan hash-nya, lalu mengganti ID sesi PHP. | [`src/security.php` baris 220](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/src/security.php#L220) |
@@ -137,7 +137,7 @@ Di awal file ada daftar paket dan layanan, label status, judul dashboard per per
 | `flash_messages()` | Mengambil pesan tersebut dan menghapusnya dari sesi agar tampil sekali. | [`src/render.php` baris 15](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/src/render.php#L15) |
 | `render()` | Meneruskan data dari PHP ke template HTML yang sesuai. | [`src/render.php` baris 22](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/src/render.php#L22) |
 
-Empat file CSS untuk tata letak, tampilan formulir, dan respons layar ada di `public/static/`. Tag pemuatnya ada di `views/head.html`. [`views/head.html` baris 7–10](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/views/head.html#L7-L10)
+Empat file CSS untuk tata letak, tampilan formulir, dan respons layar ada di `static/`. Tag pemuatnya ada di `views/head.html`. [`views/head.html` baris 7–10](https://github.com/RizkyPangestu/omnitrace/blob/47bf9a7659f175ea666c5fa330335a49f9e82c44/views/head.html#L7-L10)
 
 ## Perintah terminal di bin/omnitrace.php
 

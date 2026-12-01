@@ -128,20 +128,22 @@ function security_headers(): void
 
 function open_session(): void
 {
-    $directory = data_directory() . '/sessions';
+    $directory = data_directory();
+    private_directory($directory);
+    $directory .= '/sessions';
     private_directory($directory);
     $directory = realpath($directory);
-    $public = realpath(PROJECT_DIR . '/public');
-    if ($directory === false || $public === false) {
-        throw new RuntimeException('Could not resolve the session or public directory.');
+    $documentRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
+    if ($directory === false || $documentRoot === false) {
+        throw new RuntimeException('Could not resolve the session directory or document root.');
     }
     $sessionPath = $directory . DIRECTORY_SEPARATOR;
-    $publicPrefix = $public . DIRECTORY_SEPARATOR;
-    $insidePublic = PHP_OS_FAMILY === 'Windows'
-        ? str_starts_with(strtolower($sessionPath), strtolower($publicPrefix))
-        : str_starts_with($sessionPath, $publicPrefix);
-    if ($insidePublic) {
-        throw new RuntimeException('Store OmniTrace session files outside public/.');
+    $rootPrefix = rtrim($documentRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+    $insideDocumentRoot = PHP_OS_FAMILY === 'Windows'
+        ? str_starts_with(strtolower($sessionPath), strtolower($rootPrefix))
+        : str_starts_with($sessionPath, $rootPrefix);
+    if ($insideDocumentRoot) {
+        throw new RuntimeException('Store OmniTrace session files outside the web server document root.');
     }
     session_save_path($directory);
     session_name('omni_php_session');
@@ -153,7 +155,7 @@ function open_session(): void
     session_cache_limiter('');
     session_set_cookie_params([
         'lifetime' => SESSION_AGE,
-        'path' => '/',
+        'path' => app_url('/'),
         'domain' => '',
         'secure' => false,
         'httponly' => true,

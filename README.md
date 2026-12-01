@@ -1,6 +1,6 @@
 # OmniTrace
 
-Aplikasi web pengajuan investigasi berbasis sumber publik. Halaman HTML/CSS mengikuti prototipe OMNITRACE BIFEST. PHP menangani formulir, autentikasi, dan otorisasi per kasus, dengan MySQL dan InnoDB untuk penyimpanan. Folder `views/` berisi template HTML. Dokumen root server adalah `public/`.
+Aplikasi web pengajuan investigasi berbasis sumber publik. Halaman HTML/CSS mengikuti prototipe OMNITRACE BIFEST. PHP menangani formulir, autentikasi, dan otorisasi per kasus, dengan MySQL dan InnoDB untuk penyimpanan. `index.php` di folder utama menangani permintaan, `views/` berisi template HTML, dan `static/` berisi CSS.
 
 ## Siapkan database MySQL
 
@@ -30,14 +30,14 @@ php -r 'var_dump(PDO::getAvailableDrivers(), password_algos());'
 php bin/omnitrace.php init-db
 php bin/omnitrace.php create-staff admin admin@example.org "Demo Admin"
 php bin/omnitrace.php create-staff analyst analyst@example.org "Demo Analyst"
-php -d post_max_size=3M -d upload_max_filesize=2M -S 127.0.0.1:5000 -t public dev-router.php
+php -d post_max_size=3M -d upload_max_filesize=2M -S 127.0.0.1:5000 -t static dev-router.php
 ```
 
 `init-db` membuat tabel dari [schema.sql](schema.sql) di database yang telah dibuat. Kalau kamu mengimpor `schema.sql` langsung lewat tab **Import** pada database `omnitrace` di phpMyAdmin, kamu bisa lanjut ke pembuatan akun staf.
 
 ### Windows dengan XAMPP
 
-Simpan folder proyek di luar `xampp/htdocs/`, misalnya `C:\OmniTrace`. Dari PowerShell, gunakan PHP XAMPP. Sesuaikan path sesuai instalasi dan aktifkan ekstensi `pdo_mysql` di `php.ini` CLI jika perlu.
+Dari PowerShell, gunakan PHP XAMPP. Sesuaikan path sesuai instalasi dan aktifkan ekstensi `pdo_mysql` di `php.ini` CLI jika perlu.
 
 ```powershell
 $php = "C:\xampp\php\php.exe"
@@ -49,7 +49,9 @@ $analyst = Get-Credential -UserName "analyst@example.org" -Message "Tentukan pas
 $analyst.GetNetworkCredential().Password | & $php bin/omnitrace.php create-staff analyst analyst@example.org "Demo Analyst" --password-stdin
 ```
 
-Setelah database siap, jalankan perintah ini dari folder proyek di CMD atau PowerShell.
+Setelah database siap, letakkan folder proyek di `C:\xampp\htdocs\omnitrace` dengan `index.php` dan `.htaccess` langsung di dalamnya. Nyalakan Apache dan MySQL di XAMPP, lalu buka [OmniTrace di Apache](http://localhost/omnitrace/). Apache memerlukan `mod_rewrite` dan `AllowOverride All` untuk folder proyek.
+
+Jika memakai server PHP bawaan, simpan folder proyek di luar `htdocs`, lalu jalankan perintah ini dari CMD atau PowerShell di folder proyek.
 
 ```bat
 .\bin\start-local.cmd
@@ -57,7 +59,7 @@ Setelah database siap, jalankan perintah ini dari folder proyek di CMD atau Powe
 
 Peluncur menjalankan server PHP lokal di `127.0.0.1:5000`. Biarkan jendela terminal terbuka selama memakai aplikasi.
 
-Buka [OmniTrace](http://127.0.0.1:5000/) lewat HTTP. Aplikasi menerima permintaan dari komputer yang sama ke alamat loopback. Buat akun klien melalui **Create an account**. Gunakan profil browser terpisah atau logout sebelum berpindah peran. PHP menyimpan file sesi di `var/sessions/`, di luar dokumen root.
+Buka [OmniTrace di server PHP](http://127.0.0.1:5000/) lewat HTTP. Buat akun klien melalui **Create an account**. Gunakan profil browser terpisah atau logout sebelum berpindah peran.
 
 ## Impor data dari versi sebelumnya
 
@@ -86,9 +88,9 @@ php bin/omnitrace.php issue-reset client@example.org
 
 ## Batas akses demo lokal
 
-Server demo mendengarkan di `127.0.0.1`. PHP memeriksa host dan IP koneksi sebelum membuka sesi. `public/` harus menjadi dokumen root agar file konfigurasi, template, dan sesi tetap berada di luar direktori yang dilayani web server.
+PHP memeriksa host dan IP koneksi sebelum membuka sesi. Pada Apache, `.htaccess` membatasi akses ke komputer lokal dan meneruskan rute ke `index.php`. Apache hanya melayani `index.php` dan CSS yang terdaftar langsung. Pada server PHP bawaan, `static/` menjadi dokumen root dan `dev-router.php` meneruskan rute ke `index.php`.
 
-Gunakan `OMNITRACE_DATA_DIR` jika perlu memindahkan file sesi ke direktori privat di luar dokumen root. Akun database untuk menjalankan aplikasi memerlukan hak `SELECT`, `INSERT`, `UPDATE`, dan `DELETE`.
+PHP menyimpan sesi di direktori privat OmniTrace di dalam folder sementara sistem. `OMNITRACE_DATA_DIR` dapat mengarah ke lokasi privat lain di luar dokumen root. Akun database untuk menjalankan aplikasi memerlukan hak `SELECT`, `INSERT`, `UPDATE`, dan `DELETE`.
 
 Aplikasi menyimpan URL sumber sebagai teks dan memeriksa batas ukuran, tipe berkas, serta awalan berkas lampiran. Gunakan data fiktif untuk demo dan pertukaran kode.
 

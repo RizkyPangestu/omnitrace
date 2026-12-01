@@ -7,7 +7,7 @@ $status = $case['status'];
 $editable = $role === 'analyst' && in_array($status, ['assigned', 'revisions'], true);
 ?>
 <div class="page-heading"><div>
-  <a href="/workspace" class="text-link">Back to case register</a>
+  <a href="<?= escape(app_url('/workspace')) ?>" class="text-link">Back to case register</a>
   <h1><?= escape($case['title']) ?></h1>
   <p><?= escape($case['service']) ?> · <span class="badge"><?= escape(STATUS_LABELS[$status]) ?></span></p>
 </div></div>
@@ -38,7 +38,7 @@ $editable = $role === 'analyst' && in_array($status, ['assigned', 'revisions'], 
   <h2>Review and assignment</h2>
   <div class="grid two admin-decisions">
     <?php if ($analysts !== []): ?>
-    <form class="app-form" method="post" action="<?= escape($casePath) ?>/decision">
+    <form class="app-form" method="post" action="<?= escape(app_url($casePath)) ?>/decision">
       <?php csrf_input(); ?>
       <label>Analyst<select name="analyst_id" required><option value="">Choose an analyst</option>
         <?php foreach ($analysts as $analyst): ?>
@@ -48,7 +48,7 @@ $editable = $role === 'analyst' && in_array($status, ['assigned', 'revisions'], 
       <div class="actions"><button class="button" name="decision" value="assign">Approve and assign</button></div>
     </form>
     <?php else: ?><p>Create an analyst account before accepting requests.</p><?php endif; ?>
-    <form class="app-form" method="post" action="<?= escape($casePath) ?>/decision">
+    <form class="app-form" method="post" action="<?= escape(app_url($casePath)) ?>/decision">
       <?php csrf_input(); ?>
       <label>Rejection reason<textarea name="reason" maxlength="1200" rows="3" required></textarea></label>
       <div class="actions"><button class="button secondary" name="decision" value="reject">Reject request</button></div>
@@ -57,12 +57,12 @@ $editable = $role === 'analyst' && in_array($status, ['assigned', 'revisions'], 
   <?php else: ?>
   <h2>Publication decision</h2>
   <div class="grid two admin-decisions">
-    <form class="app-form" method="post" action="<?= escape($casePath) ?>/decision">
+    <form class="app-form" method="post" action="<?= escape(app_url($casePath)) ?>/decision">
       <?php csrf_input(); ?>
       <p>Review the report below. Publication makes the final report available to the client.</p>
       <div class="actions"><button class="button" name="decision" value="publish">Publish report</button></div>
     </form>
-    <form class="app-form" method="post" action="<?= escape($casePath) ?>/decision">
+    <form class="app-form" method="post" action="<?= escape(app_url($casePath)) ?>/decision">
       <?php csrf_input(); ?>
       <label>Revision notes<textarea name="reason" maxlength="1200" rows="3" required></textarea></label>
       <div class="actions"><button class="button secondary" name="decision" value="revise">Request revision</button></div>
@@ -75,7 +75,7 @@ $editable = $role === 'analyst' && in_array($status, ['assigned', 'revisions'], 
 <section class="panel" id="evidence">
   <h2>Evidence register</h2>
   <?php if ($editable): ?>
-  <form class="app-form" method="post" action="<?= escape($casePath) ?>/evidence" enctype="multipart/form-data">
+  <form class="app-form" method="post" action="<?= escape(app_url($casePath)) ?>/evidence" enctype="multipart/form-data">
     <?php csrf_input(); ?>
     <div class="grid two">
       <label>Evidence title<input name="title" maxlength="140" required></label>
@@ -95,7 +95,7 @@ $editable = $role === 'analyst' && in_array($status, ['assigned', 'revisions'], 
       <p class="user-text"><?= escape($entry['url']) ?> · <?= escape(str_replace('T', ' ', $entry['accessed'])) ?> UTC</p>
       <p class="user-text"><?= escape($entry['notes']) ?></p>
       <?php if ($entry['attachment_type'] !== null): ?>
-      <a class="text-link" href="<?= escape($casePath) ?>/evidence/<?= escape($entry['id']) ?>/attachment">Download <?= escape(strtoupper($entry['attachment_type'])) ?> attachment</a>
+      <a class="text-link" href="<?= escape(app_url($casePath)) ?>/evidence/<?= escape($entry['id']) ?>/attachment">Download <?= escape(strtoupper($entry['attachment_type'])) ?> attachment</a>
       <?php endif; ?>
     </li>
     <?php endforeach; ?>
@@ -106,7 +106,7 @@ $editable = $role === 'analyst' && in_array($status, ['assigned', 'revisions'], 
 <section class="panel" id="report">
   <h2><?= $status === 'published' ? 'Final report' : 'Investigation report' ?></h2>
   <?php if ($editable): ?>
-  <form class="app-form" method="post" action="<?= escape($casePath) ?>/report">
+  <form class="app-form" method="post" action="<?= escape(app_url($casePath)) ?>/report">
     <?php csrf_input(); ?>
     <label>Executive summary<textarea name="summary" rows="4" maxlength="6000" required><?= escape($report['summary'] ?? '') ?></textarea></label>
     <label>Findings<textarea name="findings" rows="6" maxlength="12000" required><?= escape($report['findings'] ?? '') ?></textarea></label>
@@ -117,7 +117,7 @@ $editable = $role === 'analyst' && in_array($status, ['assigned', 'revisions'], 
   <h3>Executive summary</h3><p class="user-text"><?= escape($report['summary']) ?></p>
   <h3>Findings</h3><p class="user-text"><?= escape($report['findings']) ?></p>
   <h3>Limitations</h3><p class="user-text"><?= escape($report['limitations']) ?></p>
-  <?php if ($status === 'published'): ?><a class="button secondary" href="<?= escape($casePath) ?>/report/download">Download report (.txt)</a><?php endif; ?>
+  <?php if ($status === 'published'): ?><a class="button secondary" href="<?= escape(app_url($casePath)) ?>/report/download">Download report (.txt)</a><?php endif; ?>
   <?php elseif ($role === 'client'): ?><p>The final report appears here after publication.</p>
   <?php else: ?><p>No report has been drafted.</p><?php endif; ?>
 </section>

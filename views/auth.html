@@ -7,17 +7,17 @@ require __DIR__ . '/head.html';
 ?>
 <main id="main" class="auth">
   <aside class="auth-story dark">
-    <a class="brand" href="/"><span class="mark">O</span> OmniTrace</a>
+    <a class="brand" href="<?= escape(app_url('/')) ?>"><span class="mark">O</span> OmniTrace</a>
     <div><h1>Every finding<br>has context.</h1><p>Track investigations and access reviewed reports in one workspace.</p></div>
   </aside>
   <section class="auth-content">
-    <a class="text-link" href="/">Back to home</a>
+    <a class="text-link" href="<?= escape(app_url('/')) ?>">Back to home</a>
     <h2><?= escape($headings[$mode]) ?></h2>
     <?php foreach (flash_messages() as $notice): ?><p class="notice" role="status"><?= escape($notice) ?></p><?php endforeach; ?>
     <?php if ($error !== null): ?><p class="notice error-notice" role="alert"><?= escape($error) ?></p><?php endif; ?>
     <?php if ($mode === 'login'): ?><p>Sign in to your workspace.</p><?php endif; ?>
     <?php if ($mode === 'reset'): ?><p>Contact your OmniTrace operator for a one-time reset code.</p><?php endif; ?>
-    <form method="post" action="<?= escape($action) ?>" class="app-form">
+    <form method="post" action="<?= escape(app_url($action)) ?>" class="app-form">
       <?php csrf_input(); ?>
       <?php if ($plan !== ''): ?><input type="hidden" name="plan" value="<?= escape($plan) ?>"><?php endif; ?>
       <?php if ($mode === 'register'): ?><label>Full name<input name="name" autocomplete="name" maxlength="100" required></label><?php endif; ?>
@@ -29,12 +29,12 @@ require __DIR__ . '/head.html';
       </label>
       <?php if ($mode !== 'login'): ?><label>Confirm password<input name="confirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label><?php endif; ?>
       <div class="actions"><button class="button" type="submit"><?= ['login' => 'Log in', 'register' => 'Create account', 'reset' => 'Set new password'][$mode] ?></button>
-      <?php if ($mode === 'login'): ?><a class="text-link" href="/reset-password">Forgot password?</a><?php endif; ?></div>
+      <?php if ($mode === 'login'): ?><a class="text-link" href="<?= escape(app_url('/reset-password')) ?>">Forgot password?</a><?php endif; ?></div>
     </form>
     <?php if ($mode === 'login'): ?>
-    <p class="auth-alternate">New to OmniTrace? <a class="text-link" href="/register<?= escape($planQuery) ?>">Register as a client</a></p>
+    <p class="auth-alternate">New to OmniTrace? <a class="text-link" href="<?= escape(app_url('/register')) ?><?= escape($planQuery) ?>">Register as a client</a></p>
     <?php else: ?>
-    <p class="auth-alternate"><a class="text-link" href="/login<?= escape($planQuery) ?>">Back to login</a></p>
+    <p class="auth-alternate"><a class="text-link" href="<?= escape(app_url('/login')) ?><?= escape($planQuery) ?>">Back to login</a></p>
     <?php endif; ?>
   </section>
 </main>

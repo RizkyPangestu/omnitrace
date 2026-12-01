@@ -1,9 +1,24 @@
 <?php
 declare(strict_types=1);
 
+function app_base_path(): string
+{
+    $script = $_SERVER['SCRIPT_NAME'] ?? '';
+    if (PHP_SAPI === 'cli-server' || !str_ends_with($script, '/index.php')) {
+        return '';
+    }
+    $directory = substr($script, 0, -strlen('/index.php'));
+    return implode('/', array_map('rawurlencode', explode('/', $directory)));
+}
+
+function app_url(string $path): string
+{
+    return app_base_path() . $path;
+}
+
 function redirect(string $path): never
 {
-    header('Location: ' . $path, true, 303);
+    header('Location: ' . app_url($path), true, 303);
     exit;
 }
 

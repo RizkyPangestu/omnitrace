@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/../src/database.php';
+require __DIR__ . '/src/database.php';
 require PROJECT_DIR . '/src/security.php';
 require PROJECT_DIR . '/src/render.php';
 require PROJECT_DIR . '/src/accounts.php';
@@ -94,9 +94,12 @@ security_headers();
 $user = null;
 try {
     validate_local_request();
-    $documentRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
-    if ($documentRoot === '' || realpath($documentRoot) !== realpath(__DIR__)) {
-        reject(500, 'Set the document root to OmniTrace public/ or run bin/start-local.cmd.');
+    if (PHP_SAPI === 'cli-server') {
+        if (realpath($_SERVER['DOCUMENT_ROOT'] ?? '') !== realpath(__DIR__ . '/static')) {
+            reject(500, 'Run OmniTrace with bin/start-local.cmd or use static/ as the PHP server document root.');
+        }
+    } elseif (($_SERVER['OMNITRACE_APACHE_ROUTES'] ?? '') !== '1') {
+        reject(500, 'Enable the OmniTrace .htaccess configuration or run bin/start-local.cmd.');
     }
     if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > MAX_REQUEST) {
         reject(413, 'The request exceeds 3 MB.');
@@ -108,7 +111,11 @@ try {
     }
     $user = load_user();
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-    dispatch(is_string($path) ? $path : '/', $method, $user);
+    $base = app_base_path();
+    if (!is_string($path) || ($path !== $base && !str_starts_with($path, $base . '/'))) {
+        reject(404, 'Page not found.');
+    }
+    dispatch(substr($path, strlen($base)) ?: '/', $method, $user);
 } catch (HttpError $error) {
     http_response_code($error->status);
     render('error', ['code' => $error->status, 'message' => $error->getMessage(), 'user' => $user]);

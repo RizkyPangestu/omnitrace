@@ -18,7 +18,7 @@ require __DIR__ . '/head.html';
     <p class="eyebrow">HTTP <?= escape($code) ?></p>
     <h1><?= escape($headings[$code] ?? 'Request unavailable') ?></h1>
     <p><?= escape($message) ?></p>
-    <a class="button" href="<?= $user !== null ? '/workspace' : '/' ?>"><?= $user !== null ? 'Back to workspace' : 'Back to home' ?></a>
+    <a class="button" href="<?= escape(app_url($user !== null ? '/workspace' : '/')) ?>"><?= $user !== null ? 'Back to workspace' : 'Back to home' ?></a>
   </section>
 </main>
 <?php require __DIR__ . '/foot.html'; ?>

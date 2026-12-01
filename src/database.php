@@ -11,13 +11,17 @@ function environment(string $name, string $default): string
 
 function data_directory(): string
 {
-    return environment('OMNITRACE_DATA_DIR', PROJECT_DIR . '/var');
+    return environment('OMNITRACE_DATA_DIR', sys_get_temp_dir() . '/omnitrace-' . hash('sha256', __DIR__));
 }
 
 function private_directory(string $path): void
 {
     if (!is_dir($path) && !@mkdir($path, 0700, true) && !is_dir($path)) {
         throw new RuntimeException('Could not create the session directory.');
+    }
+    if (is_link($path) || (PHP_OS_FAMILY !== 'Windows' && ((fileperms($path) & 0077) !== 0
+        || (function_exists('posix_geteuid') && fileowner($path) !== posix_geteuid())))) {
+        throw new RuntimeException('The session directory must be private and owned by the PHP process user.');
     }
 }
 

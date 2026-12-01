@@ -7,7 +7,7 @@ require __DIR__ . '/workspace_head.html';
 <div class="grid two">
   <section class="panel">
     <h2>Profile information</h2>
-    <form method="post" action="/profile" class="app-form">
+    <form method="post" action="<?= escape(app_url('/profile')) ?>" class="app-form">
       <?php csrf_input(); ?>
       <label>Full name<input name="name" autocomplete="name" value="<?= escape($user['name']) ?>" maxlength="100" required></label>
       <label>Email<input type="email" value="<?= escape($user['email']) ?>" readonly></label>
@@ -17,7 +17,7 @@ require __DIR__ . '/workspace_head.html';
   </section>
   <section class="panel">
     <h2>Change password</h2><p>Changing your password signs you out of all sessions.</p>
-    <form method="post" class="app-form" action="/profile/password">
+    <form method="post" class="app-form" action="<?= escape(app_url('/profile/password')) ?>">
       <?php csrf_input(); ?>
       <label>Current password<input name="current_password" type="password" autocomplete="current-password" maxlength="128" required></label>
       <label>New password<input name="password" type="password" autocomplete="new-password" maxlength="128" minlength="12" required></label>
