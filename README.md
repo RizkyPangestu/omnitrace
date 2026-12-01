@@ -86,16 +86,3 @@ Untuk reset kata sandi, operator memverifikasi pemilik akun lalu menjalankan per
 php bin/omnitrace.php issue-reset client@example.org
 ```
 
-## Batas akses demo lokal
-
-PHP memeriksa host dan IP koneksi sebelum membuka sesi. Pada Apache, `.htaccess` membatasi akses ke komputer lokal dan meneruskan rute ke `index.php`. Apache hanya melayani `index.php` dan CSS yang terdaftar langsung. Pada server PHP bawaan, `static/` menjadi dokumen root dan `dev-router.php` meneruskan rute ke `index.php`.
-
-PHP menyimpan sesi di direktori privat OmniTrace di dalam folder sementara sistem. `OMNITRACE_DATA_DIR` dapat mengarah ke lokasi privat lain di luar dokumen root. Akun database untuk menjalankan aplikasi memerlukan hak `SELECT`, `INSERT`, `UPDATE`, dan `DELETE`.
-
-Aplikasi menyimpan URL sumber sebagai teks dan memeriksa batas ukuran, tipe berkas, serta awalan berkas lampiran. Gunakan data fiktif untuk demo dan pertukaran kode.
-
-## Laporan tugas
-
-- [Dokumentasi OmniTrace](Laporan/01-Dokumentasi-OmniTrace.docx)
-- [Panduan fungsi dan lokasi kode](Laporan/Panduan-Fungsi-OmniTrace.md)
-- [Draf code review kelompok pasangan](Laporan/02-Draf-Code-Review-Kelompok-Pasangan.docx). Temuan dan bukti per temuan membutuhkan source code kelompok pasangan.
